@@ -29,18 +29,6 @@ export const baseSyntaxHighlights: Extension = [
   syntaxHighlighting(
     HighlightStyle.define([
       {
-        // Sizes come from `headingExtension`; a font size here would compound.
-        tag: [
-          tags.heading1,
-          tags.heading2,
-          tags.heading3,
-          tags.heading4,
-          tags.heading5,
-          tags.heading6,
-        ],
-        fontWeight: 'bold',
-      },
-      {
         tag: markdownTags.headerMark,
         color: 'var(--pm-header-mark-color)',
       },
