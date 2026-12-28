@@ -72,12 +72,13 @@ Individual extensions are exported from `./markdown` if you assemble your own li
 
 ### Extension categories
 
-Most ProseMark behavior falls into three kinds (see [Fold, Hide, & Theming](https://prosemark.com/reference/fold-hide-theme-extensions/)):
+Most ProseMark behavior falls into four kinds (see [Fold, Hide, & Theming](https://prosemark.com/reference/fold-hide-theme-extensions/)):
 
 | Kind      | Role                                                    | Key APIs                                                     |
 | --------- | ------------------------------------------------------- | ------------------------------------------------------------ |
 | **Hide**  | Hide syntax marks unless the cursor is on them          | `hidableNodeFacet`, `hideExtension`, `defaultHideExtensions` |
 | **Fold**  | Replace syntax with widgets (bullets, tasks, images, …) | `foldableSyntaxFacet`, `defaultFoldableSyntaxExtensions`     |
+| **Wrap**  | Wrap whole syntax nodes in an element with a class      | `wrappedNodeFacet`, `headingExtension`                       |
 | **Theme** | Syntax highlighting and editor chrome                   | `baseSyntaxHighlights`, `baseTheme`, `markdownTags`, …       |
 
 For additional exports (formatting keymaps, link handling, soft indent, code fences, and more), see the [@prosemark/core API reference](https://prosemark.com/api/prosemark/core/).

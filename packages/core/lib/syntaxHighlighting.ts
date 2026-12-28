@@ -3,7 +3,7 @@ import { styleTags, tags } from '@lezer/highlight';
 import { markdownTags } from './markdown/tags';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import type { Extension } from '@codemirror/state';
-import { headingSizeExtension } from './headingSizeExtension';
+import { headingExtension } from './wrap';
 import type { MarkdownConfig } from '@lezer/markdown';
 
 const fallbackMonospaceCodeFont =
@@ -25,11 +25,11 @@ export const additionalMarkdownSyntaxTags: MarkdownConfig = {
 };
 
 export const baseSyntaxHighlights: Extension = [
-  headingSizeExtension,
+  headingExtension,
   syntaxHighlighting(
     HighlightStyle.define([
       {
-        // Sizes come from `headingSizeExtension`; a font size here would compound.
+        // Sizes come from `headingExtension`; a font size here would compound.
         tag: [
           tags.heading1,
           tags.heading2,

@@ -1,5 +1,6 @@
 export * from './hide';
 export * from './fold';
+export * from './wrap';
 export * from './revealBlockOnArrow';
 export * from './syntaxHighlighting';
 export * from './markdown';
