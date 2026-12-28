@@ -23,9 +23,10 @@ function isWidgetType(value: unknown): value is WidgetType {
   );
 }
 
-/** True when this is a replace decoration that shows a widget (not hide-only replace). */
-export function decorationHasReplaceWidget(deco: Decoration): boolean {
-  return isWidgetType((deco.spec as { widget?: unknown }).widget);
+/** True when this decoration shows a block widget (not an inline widget or a hide-only replace). */
+export function decorationHasBlockWidget(deco: Decoration): boolean {
+  const spec = deco.spec as { widget?: unknown; block?: boolean };
+  return spec.block === true && isWidgetType(spec.widget);
 }
 
 /* This is a reference to vim's WORD: a "word" including any non-whitespace character */
