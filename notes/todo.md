@@ -44,7 +44,10 @@ open, local images, math size in headings, and arrow down in lists.
 - [ ] **Check out other related projects.** The original task has 4 subtasks
       that are not recorded here.
 
-## Probably upstream
+## Probably blocked by VS Code
+
+These likely need a change in VS Code itself (`microsoft/vscode`), not in
+ProseMark.
 
 - [ ] **Highlight/jump during search** (VS Code). No known API passes the
       clicked search result to a custom text editor. See
@@ -54,4 +57,5 @@ open, local images, math size in headings, and arrow down in lists.
       doable.
 - [ ] **"Failed to start service worker: Document in invalid state"** (VS Code).
       Seems to happen when restoring a ProseMark editor from a previous session.
-      Possibly a general VS Code webview bug; check upstream first.
+      Possibly a general VS Code webview bug; check the `microsoft/vscode` issues
+      first.
