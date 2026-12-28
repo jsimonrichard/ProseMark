@@ -146,6 +146,10 @@ duration after, so a slow `full` run never looks hung. A failure names the
 failing step. Under a hook that progress goes to stderr, because a hook's
 stdout is parsed as JSON.
 
+Only one gate runs at a time per checkout; another waits for it, and is refused
+if the wait gets too long. This needs `perl` (macOS ships it, and so does any
+Debian-based image with `git`).
+
 Do not work around the gate. `CLAUDE_GATE_SKIP=1` exists for a failure that is
 pre-existing or that the user has explicitly accepted for a specific change —
 per rule 6, establish that baseline and **ask** before using it.

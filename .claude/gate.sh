@@ -157,10 +157,50 @@ case "$VCS" in
 esac
 SENTINEL="$STATE_DIR/claude-gate-state"
 
+# --- one gate at a time per checkout ----------------------------------------
+# Hooks for one event run in parallel, so a gate wired in both user and project
+# settings starts twice, and concurrent `bun install`s in one node_modules fail.
+#
+# The kernel drops this lock when the gate exits, however it exits, so it cannot
+# go stale. It is taken through perl because macOS has no flock(1). The lock
+# belongs to fd 9, which this shell keeps open after perl exits.
+#
+# A hook killed by its own timeout does not block the push, so the wait must
+# leave room for the checks: keep it under half the hook timeout (900s full,
+# 300s fast) in .claude/settings.json and .cursor/hooks.json.
+acquire_lock() {
+  local wait_s=120 rc
+  [ "$MODE" = full ] && wait_s=400
+  command -v perl >/dev/null 2>&1 \
+    || fail "Gate could not run, so nothing was verified: perl is required for locking."
+  { exec 9>>"$STATE_DIR/claude-gate-lock"; } 2>/dev/null \
+    || fail "Gate could not run, so nothing was verified: cannot open $STATE_DIR/claude-gate-lock."
+  perl -e '
+    use Fcntl ":flock";
+    open(my $fh, ">>&=", 9) or die "fd 9: $!\n";
+    exit 0 if flock($fh, LOCK_EX | LOCK_NB);
+    $!{EWOULDBLOCK} or die "flock: $!\n";
+    print STDERR "gate: waiting for another gate run in this checkout\n";
+    $SIG{ALRM} = sub { exit 75 };
+    alarm shift;
+    flock($fh, LOCK_EX) or die "flock: $!\n";
+  ' "$wait_s"
+  rc=$?
+  case "$rc" in
+    0)  ;;
+    75) fail "Gate could not run, so nothing was verified: another gate run held this checkout for over ${wait_s}s. Try again when it finishes." ;;
+    *)  fail "Gate could not run, so nothing was verified: locking failed (perl exit $rc)." ;;
+  esac
+}
+
 # --- end-of-turn: skip when idle, and never report the same tree twice ------
+# Lock before reading the sentinel, so a duplicate hook sees the first's result.
+case "$EVENT" in
+  claude-stop|cursor-stop) has_pending || exit 0 ;;
+esac
+acquire_lock
 case "$EVENT" in
   claude-stop|cursor-stop)
-    has_pending || exit 0
     NOW="$(state_hash)"
     if [ -n "$NOW" ] && [ -f "$SENTINEL" ] && [ "$(cat "$SENTINEL" 2>/dev/null)" = "$NOW" ]; then
       exit 0   # already reported on this exact tree; do not loop
@@ -220,7 +260,8 @@ say "gate: running $MODE checks in $(basename "$ROOT") ($VCS)$([ "$VERBOSE" = 1 
 
 # Called directly, not inside a command substitution, so step() can report
 # progress live and set variables the caller can still read.
-run_checks; RC=$?
+# fd 9 is closed for the checks: a daemon they leave behind would keep the lock.
+run_checks 9>&-; RC=$?
 
 case "$EVENT" in
   claude-stop|cursor-stop) state_hash > "$SENTINEL" 2>/dev/null || true ;;
