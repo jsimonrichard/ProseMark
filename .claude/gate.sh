@@ -143,7 +143,9 @@ case "$VCS" in
     has_pending() { [ "$(jj log -r @ --no-graph -T 'if(empty,"empty","dirty")' 2>/dev/null)" = dirty ]; }
     ;;
   git)
-    STATE_DIR="$ROOT/.git"
+    # Not "$ROOT/.git": in a linked worktree that is a file, not a directory.
+    STATE_DIR="$(git rev-parse --absolute-git-dir)" \
+      || fail "Gate could not run: cannot find the git directory for $ROOT."
     state_hash() {
       { git rev-parse HEAD 2>/dev/null || echo nohead
         git status --porcelain=v1 2>/dev/null
