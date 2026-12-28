@@ -13,6 +13,7 @@ The documentation for the ProseMark libraries can be found at https://prosemark.
 
 - **Live Preview:** Renders your Markdown as you type, giving you a beautiful and clean representation of your document.
 - **Familiar Feel:** If you've used editors like Typora or Obsidian, you'll feel right at home with ProseMark.
+- **Local Images:** Relative image paths resolve against the document. For security, only images in your workspace folders or in the document's Git repository can load. For a document outside your workspace and any repository, only images in its own folder (and subfolders) can load.
 
 ### Companion extensions (extension pack)
 

@@ -7,6 +7,7 @@ import type {
 } from '@prosemark/vscode-extension-integrator/types';
 import './sub-extensions/word-count-status-bar-item.js';
 import { createCore } from './sub-extensions/core.js';
+import { documentResourceRoots } from './documentResourceRoots';
 import {
   registerSubExtension,
   subExtensionCallbackManager,
@@ -43,12 +44,69 @@ class ProseMarkEditorProvider implements vscode.CustomTextEditorProvider {
 
   constructor(private readonly context: vscode.ExtensionContext) {}
 
-  public resolveCustomTextEditor(
+  public async resolveCustomTextEditor(
     document: vscode.TextDocument,
     webviewPanel: vscode.WebviewPanel,
     _token: vscode.CancellationToken,
-  ): void {
-    const _editor = new ProseMarkEditor(document, webviewPanel);
+  ): Promise<void> {
+    // The user can close the editor while the roots are being looked up.
+    const panelState = { isDisposed: false };
+    const disposeSubscription = webviewPanel.onDidDispose(() => {
+      panelState.isDisposed = true;
+    });
+    const documentRoots = await getDocumentRoots(document.uri);
+    disposeSubscription.dispose();
+    if (panelState.isDisposed) {
+      return;
+    }
+    const _editor = new ProseMarkEditor(document, webviewPanel, documentRoots);
+  }
+}
+
+async function getDocumentRoots(documentUri: vscode.Uri) {
+  // Schemes without a file system (e.g. untitled) have no files to allow.
+  if (
+    vscode.workspace.fs.isWritableFileSystem(documentUri.scheme) === undefined
+  ) {
+    return [];
+  }
+
+  const options = {
+    documentUri,
+    workspaceFolders: vscode.workspace.getWorkspaceFolder(documentUri)
+      ? vscode.workspace.workspaceFolders?.map((folder) => folder.uri)
+      : undefined,
+    parentOf: (uri: vscode.Uri) => vscode.Uri.joinPath(uri, '..'),
+  };
+  try {
+    return await documentResourceRoots({
+      ...options,
+      isRepositoryRoot: hasGitEntry,
+    });
+  } catch (error: unknown) {
+    void vscode.window.showWarningMessage(
+      `ProseMark could not look for the Git repository containing this file, so images elsewhere in the repository may not load: ${String(error)}`,
+    );
+    return documentResourceRoots({
+      ...options,
+      isRepositoryRoot: () => Promise.resolve(false),
+    });
+  }
+}
+
+/** `.git` is a folder in a normal clone, and a file in worktrees and submodules. */
+async function hasGitEntry(folder: vscode.Uri): Promise<boolean> {
+  try {
+    await vscode.workspace.fs.stat(vscode.Uri.joinPath(folder, '.git'));
+    return true;
+  } catch (error: unknown) {
+    if (
+      error instanceof vscode.FileSystemError &&
+      error.code === 'FileNotFound'
+    ) {
+      return false;
+    }
+    throw error;
   }
 }
 
@@ -63,6 +121,7 @@ class ProseMarkEditor {
   constructor(
     document: vscode.TextDocument,
     webviewPanel: vscode.WebviewPanel,
+    documentRoots: vscode.Uri[],
   ) {
     this.#document = document;
     this.#webviewPanel = webviewPanel;
@@ -80,7 +139,10 @@ class ProseMarkEditor {
       );
     this.#webviewPanel.webview.options = {
       enableScripts: true,
-      localResourceRoots: this.#subExtensionsManager.getLocalResourceRoots(),
+      localResourceRoots: [
+        ...this.#subExtensionsManager.getLocalResourceRoots(),
+        ...documentRoots,
+      ],
     };
     this.#webviewPanel.webview.html = this.#getHtmlForWebview();
 
@@ -115,6 +177,9 @@ class ProseMarkEditor {
   }
 
   #getHtmlForWebview(): string {
+    // As in the built-in Markdown preview, `<base>` makes relative URLs in the
+    // document (e.g. images) resolve against the document's location.
+    const baseUri = this.#webviewPanel.webview.asWebviewUri(this.#document.uri);
     return /* html */ `
       <!DOCTYPE html>
       <html lang="en" style="height: 100%">
@@ -122,6 +187,7 @@ class ProseMarkEditor {
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>ProseMark</title>
+        <base href="${baseUri.toString()}">
         ${this.#subExtensionsManager.getExtensionStyleTags()}
       </head>
       <body style="height: 100%">
