@@ -1,4 +1,5 @@
 import { EditorView, keymap } from '@codemirror/view';
+import { EditorState, type Extension } from '@codemirror/state';
 import { markdown } from '@codemirror/lang-markdown';
 import { languages } from '@codemirror/language-data';
 import {
@@ -28,6 +29,7 @@ import { createSpellcheckHarness } from './spellcheck';
 declare global {
   interface Window {
     debugEditor?: EditorView;
+    openDebugDocument?: (doc: string) => void;
     ProseMark?: typeof ProseMark;
     runDebugSpellcheck?: () => Promise<void>;
   }
@@ -52,36 +54,38 @@ if (!(editorParent instanceof HTMLDivElement)) {
   throw new Error('Could not find editor container');
 }
 
-const editor = new EditorView({
-  extensions: [
-    markdown({
-      codeLanguages: languages,
-      extensions: [
-        GFM,
-        prosemarkMarkdownSyntaxExtensions,
-        latexMathNestedHighlightExtension,
-        renderHtmlMarkdownSyntaxExtensions,
-      ],
-    }),
-    prosemarkBasicSetup(),
-    prosemarkLightThemeSetup(),
-    ...latexMarkdownSyntaxTheme,
-    ...latexMarkdownEditorExtensions(),
-    htmlBlockExtension,
-    pasteRichTextExtension(),
-    pastePlainTextExtension(),
-    ...spellcheck.extensions,
-    keymap.of([
-      {
-        key: 'Alt-p',
-        run: (view) => {
-          // eslint-disable-next-line @typescript-eslint/no-base-to-string
-          log(syntaxTree(view.state).toString());
-          return true;
-        },
+const extensions: Extension[] = [
+  markdown({
+    codeLanguages: languages,
+    extensions: [
+      GFM,
+      prosemarkMarkdownSyntaxExtensions,
+      latexMathNestedHighlightExtension,
+      renderHtmlMarkdownSyntaxExtensions,
+    ],
+  }),
+  prosemarkBasicSetup(),
+  prosemarkLightThemeSetup(),
+  ...latexMarkdownSyntaxTheme,
+  ...latexMarkdownEditorExtensions(),
+  htmlBlockExtension,
+  pasteRichTextExtension(),
+  pastePlainTextExtension(),
+  ...spellcheck.extensions,
+  keymap.of([
+    {
+      key: 'Alt-p',
+      run: (view) => {
+        // eslint-disable-next-line @typescript-eslint/no-base-to-string
+        log(syntaxTree(view.state).toString());
+        return true;
       },
-    ]),
-  ],
+    },
+  ]),
+];
+
+const editor = new EditorView({
+  extensions,
   doc: initDoc,
   parent: editorParent,
 });
@@ -245,6 +249,11 @@ window.addEventListener('unhandledrejection', (event) => {
 });
 
 window.debugEditor = editor;
+// Opens a document from a fresh state, as the VS Code webview's `init` does.
+// Unlike replacing the text, this starts from CodeMirror's partial first parse.
+window.openDebugDocument = (doc) => {
+  editor.setState(EditorState.create({ doc, extensions }));
+};
 window.ProseMark = ProseMark;
 window.runDebugSpellcheck = async () => {
   await spellcheck.runSpellcheck(editor, 0);

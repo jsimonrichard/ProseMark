@@ -106,7 +106,11 @@ export const blockQuoteExtension = ViewPlugin.fromClass(
         this.decorations = this.decorations.map(u.changes);
       }
 
-      if (u.docChanged || u.viewportChanged) {
+      if (
+        u.docChanged ||
+        u.viewportChanged ||
+        syntaxTree(u.startState) !== syntaxTree(u.state)
+      ) {
         this.requestMeasure(u.view);
       }
     }
@@ -123,7 +127,13 @@ export const blockQuoteExtension = ViewPlugin.fromClass(
 
     applyMeasure(data: MeasureData, view: EditorView) {
       const newDecos = buildDecorationsFromMeasure(view, data);
+      if (RangeSet.eq([this.decorations], [newDecos])) return;
       this.decorations = newDecos;
+      // The view only reads plugin decorations during an update, and updates
+      // aren't allowed inside the measure phase, so request one right after it.
+      queueMicrotask(() => {
+        view.dispatch({});
+      });
     }
   },
   {
