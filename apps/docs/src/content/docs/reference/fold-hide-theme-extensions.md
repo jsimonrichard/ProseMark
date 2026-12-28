@@ -1,5 +1,5 @@
 ---
-title: Fold, Hide, & Theming Extensions
+title: Fold, Hide, Wrap, & Theming Extensions
 description: A reference for the types of ProseMark extensions.
 ---
 
