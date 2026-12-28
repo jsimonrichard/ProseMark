@@ -3,9 +3,6 @@
 Remaining tasks as of 2026-12-28, roughly in suggested order. Causes come from
 reading the code and have not been reproduced unless stated.
 
-Not listed because work has started on separate branches: late rendering on
-open, local images, math size in headings, and arrow down in lists.
-
 ## Next
 
 - [ ] **ProseMark takes over the diff view**
@@ -32,8 +29,8 @@ open, local images, math size in headings, and arrow down in lists.
 ## Needs a decision
 
 - [ ] **Typst ProseMark extension.** Revive or close draft PR
-      [#125](https://github.com/jsimonrichard/ProseMark/pull/125), which is 51
-      commits behind `main` and conflicts in 6 files.
+      [#125](https://github.com/jsimonrichard/ProseMark/pull/125), which is
+      far behind `main` and has merge conflicts.
 - [ ] **Typst VS Code extension (integration).** Depends on the item above.
 - [ ] **Keep the main docs in line with the released version.** The original
       idea was a dev branch. Deploying docs from a branch that moves only on
