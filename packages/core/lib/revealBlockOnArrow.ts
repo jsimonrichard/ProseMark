@@ -5,15 +5,16 @@ import {
 } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
 import { foldExtension } from './fold';
-import { decorationHasReplaceWidget } from './utils';
+import { decorationHasBlockWidget } from './utils';
 
 export type VerticalRevealDirection = 'up' | 'down';
 
 /**
  * When the caret sits immediately outside a block-replace *widget*, jump
- * inside so the hidden source can be edited. (Hide-only `Decoration.replace`
- * ranges are ignored — they share spans with visible text and would steal
- * vertical movement from neighboring lines.)
+ * inside so the hidden source can be edited. (Inline widgets such as list
+ * bullets, and hide-only `Decoration.replace` ranges, are ignored — they share
+ * lines with visible text and would steal vertical movement from neighboring
+ * lines.)
  */
 const revealTargetAtWidgetBoundary = (
   state: EditorState,
@@ -24,7 +25,7 @@ const revealTargetAtWidgetBoundary = (
 
   // eslint-disable-next-line @typescript-eslint/no-confusing-void-expression
   for (let iter = decorations.iter(); iter.value; iter.next()) {
-    if (!decorationHasReplaceWidget(iter.value)) continue;
+    if (!decorationHasBlockWidget(iter.value)) continue;
     if (direction === 'down' && cursorAt == iter.from - 1) {
       return iter.from;
     }
@@ -48,7 +49,7 @@ const revealTargetOnAdjacentLine = (
 
   // eslint-disable-next-line @typescript-eslint/no-confusing-void-expression
   for (let iter = decorations.iter(); iter.value; iter.next()) {
-    if (!decorationHasReplaceWidget(iter.value)) continue;
+    if (!decorationHasBlockWidget(iter.value)) continue;
     const spec = iter.value.spec as {
       proseMarkSkipAdjacentArrowReveal?: boolean;
     };
@@ -77,7 +78,7 @@ const revealTargetOnAdjacentLine = (
   return candidate;
 };
 
-/** Document position to move to in order to reveal a folded replace-widget, if any. */
+/** Document position to move to in order to reveal a folded block widget, if any. */
 export const computeVerticalRevealTarget = (
   state: EditorState,
   direction: VerticalRevealDirection,
@@ -135,7 +136,7 @@ const widgetForRevealTarget = (
   const decorations = state.field(foldExtension);
   // eslint-disable-next-line @typescript-eslint/no-confusing-void-expression
   for (let iter = decorations.iter(); iter.value; iter.next()) {
-    if (!decorationHasReplaceWidget(iter.value)) continue;
+    if (!decorationHasBlockWidget(iter.value)) continue;
     if (direction === 'down' && iter.from === target) {
       return { from: iter.from, to: iter.to };
     }
@@ -226,7 +227,7 @@ const revealOnVerticalSelectionMove = (tr: Transaction) => {
 };
 
 /**
- * Reveal folded replace-widgets on vertical moves:
+ * Reveal folded block widgets on vertical moves:
  * - ArrowUp/Down (+ Shift) via keymap when the caret is on a reveal trigger
  * - other one-step vertical movers (e.g. vim `j`/`k`) via transaction filter
  */
