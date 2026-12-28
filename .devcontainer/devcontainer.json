@@ -1,0 +1,8 @@
+{
+  "name": "prosemark",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "postCreateCommand": "bun install --frozen-lockfile && bun run --cwd apps/debug-vsc-extn-in-web playwright install chromium"
+}
