@@ -36,6 +36,7 @@ import {
 import { softIndentExtension } from './softIndentExtension';
 import { fixedTabWidthExtension } from './tabWidthExtension';
 import { revealBlockOnArrowExtension } from './revealBlockOnArrow';
+import { listItemVerticalMotionExtension } from './listItemVerticalMotion';
 import { prosemarkMarkdownFormattingKeymap } from './markdownFormattingKeymap';
 export { prosemarkMarkdownSyntaxExtensions } from './markdown';
 
@@ -56,6 +57,7 @@ export const prosemarkBasicSetup = (
     defaultHideExtensions,
     defaultFoldableSyntaxExtensions,
     revealBlockOnArrowExtension,
+    listItemVerticalMotionExtension,
     clickLinkExtension,
     defaultClickLinkHandler,
     fixedTabWidthExtension,

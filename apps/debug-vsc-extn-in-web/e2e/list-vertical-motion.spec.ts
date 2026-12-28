@@ -76,3 +76,40 @@ test.describe('vertical motion through lists keeps the column', () => {
     expect(await cursorLine(page)).toMatch(/^- word .+\|/);
   });
 });
+
+test.describe('vertical motion stops at the start of list item text', () => {
+  test('every marker kind, then back to the original column', async ({
+    page,
+  }) => {
+    await setDoc(page, '|para\n- a\n  - b\n- [ ] c\n- \n\n1. d\n\nend');
+    await expectPresses(page, [
+      ['ArrowDown', '- |a'],
+      ['ArrowDown', '  - |b'],
+      ['ArrowDown', '- [ ] |c'],
+      ['ArrowDown', '- |'],
+      ['ArrowDown', '|'],
+      ['ArrowDown', '1. |d'],
+      ['ArrowDown', '|'],
+      ['ArrowDown', '|end'],
+      ['ArrowUp', '|'],
+      ['ArrowUp', '1. |d'],
+    ]);
+  });
+
+  test('Home and Left still reach the marker', async ({ page }) => {
+    await setDoc(page, '|para\n- a');
+    await expectPresses(page, [
+      ['ArrowDown', '- |a'],
+      ['ArrowLeft', '-| a'],
+      ['ArrowLeft', '|- a'],
+      ['ArrowUp', '|para'],
+      ['ArrowDown', '- |a'],
+      ['Home', '|- a'],
+    ]);
+  });
+
+  test('Shift+ArrowDown can select whole list lines', async ({ page }) => {
+    await setDoc(page, '|- a\n- b');
+    await expectPresses(page, [['Shift+ArrowDown', '|- b']]);
+  });
+});
