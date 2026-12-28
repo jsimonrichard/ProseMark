@@ -93,15 +93,26 @@ test.describe('math in headings', () => {
     page,
   }) => {
     await setDoc(page, '# Energy **bold** [link](https://a.example)\n\nbody');
-    for (const text of ['Energy', 'bold', 'link']) {
-      const size = await page
-        .locator('.cm-line')
-        .first()
-        .getByText(text, { exact: true })
-        .last()
-        .evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize));
-      expect(size, text).toBeCloseTo(1.6 * 14.4, 2);
-    }
+    const sizes = await page
+      .locator('.cm-line')
+      .first()
+      .evaluate((line) => {
+        const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+        const found: Record<string, string> = {};
+        while (walker.nextNode()) {
+          const { parentElement, textContent } = walker.currentNode;
+          if (!parentElement || !textContent) {
+            throw new Error('expected text inside an element');
+          }
+          found[textContent.trim()] = getComputedStyle(parentElement).fontSize;
+        }
+        return found;
+      });
+    expect(sizes).toMatchObject({
+      Energy: '23.04px',
+      bold: '23.04px',
+      link: '23.04px',
+    });
   });
 
   test('inline code keeps its size relative to the surrounding text', async ({
@@ -131,4 +142,28 @@ test.describe('math in headings', () => {
     for (const size of sizes) expect(size).toBeCloseTo(14.4, 2);
     expect(await relativeFontSize(page, '.cm-latex-math')).toBeCloseTo(1.6, 3);
   });
+
+  for (const level of [1, 2, 3, 4, 5, 6]) {
+    test(`all text in a level ${level.toString()} heading is bold, including raw math`, async ({
+      page,
+    }) => {
+      const doc = `${'#'.repeat(level)} Energy $x^2$ \`code\`\n\nbody`;
+      await setDoc(page, doc, doc.indexOf('^'));
+      await expect(page.locator('.cm-latex-math')).toHaveCount(0);
+      const weights = await page.locator('.cm-line').evaluateAll((lines) =>
+        lines.map((line) => {
+          const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+          const found = new Set<string>();
+          while (walker.nextNode()) {
+            const parent = walker.currentNode.parentElement;
+            if (!parent) throw new Error('expected text inside an element');
+            found.add(getComputedStyle(parent).fontWeight);
+          }
+          return [...found];
+        }),
+      );
+      expect(weights[0]).toEqual(['700']);
+      expect(weights[2]).toEqual(['400']);
+    });
+  }
 });

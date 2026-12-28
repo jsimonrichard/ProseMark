@@ -57,15 +57,15 @@ describe('wrappedNodeFacet', () => {
   test('splits around skipped descendants', () => {
     const state = createState('> > a\n> > b\n> > ===', headingExtension);
     expect(wrapped(state)).toEqual([
-      ['cm-heading-1', 'a\n'],
-      ['cm-heading-1', ' b\n> > ==='],
+      ['cm-heading cm-heading-1', 'a\n'],
+      ['cm-heading cm-heading-1', ' b\n> > ==='],
     ]);
   });
 
   test('follows edits', () => {
     const state = createState('# a\n\n## b', headingExtension);
     const next = state.update({ changes: { from: 0, to: 2 } }).state;
-    expect(wrapped(next)).toEqual([['cm-heading-2', '## b']]);
+    expect(wrapped(next)).toEqual([['cm-heading cm-heading-2', '## b']]);
   });
 
   test('keeps wrappers past the end of an unfinished parse', () => {
@@ -73,7 +73,7 @@ describe('wrappedNodeFacet', () => {
     const doc = `# first\n\n${filler}# last`;
     // Start as if an earlier parse had reached the last heading.
     const known = Decoration.set(
-      Decoration.mark({ class: 'cm-heading-1' }).range(
+      Decoration.mark({ class: 'cm-heading cm-heading-1' }).range(
         doc.length - '# last'.length,
         doc.length,
       ),
@@ -86,8 +86,8 @@ describe('wrappedNodeFacet', () => {
 
     expect(syntaxTree(next).length).toBeLessThan(doc.length - 10);
     expect(wrapped(next)).toEqual([
-      ['cm-heading-2', '## first'],
-      ['cm-heading-1', '# last'],
+      ['cm-heading cm-heading-2', '## first'],
+      ['cm-heading cm-heading-1', '# last'],
     ]);
   });
 });

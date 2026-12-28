@@ -23,14 +23,15 @@ Used by `prosemarkBaseThemeSetup()` / `prosemarkLightThemeSetup()` and related t
 | `--pm-blockquote-vertical-line-background-color` | Block quote bar                                          |
 | `--pm-cursor-color`                              | Caret                                                    |
 
-### Heading sizes
+### Headings
 
-Each heading is wrapped in a `cm-heading-1` … `cm-heading-6` element. Its font size applies to everything inside the heading, including rendered math and emoji. To change it, add a theme anywhere in your extensions:
+Each heading is wrapped in an element with two classes: `cm-heading`, which sets the bold weight for every level, and `cm-heading-1` … `cm-heading-6`, which set the size. Both apply to everything inside the heading, including raw math source and inline widgets. To change them, add a theme anywhere in your extensions:
 
 ```javascript
 import { EditorView } from '@codemirror/view';
 
-const headingSizes = EditorView.theme({
+const headingStyles = EditorView.theme({
+  '.cm-heading': { fontWeight: 600 },
   '.cm-heading-1': { fontSize: '2em' },
 });
 ```
