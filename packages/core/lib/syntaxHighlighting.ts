@@ -1,11 +1,9 @@
 import { EditorView } from '@codemirror/view';
-import { styleTags, Tag, tags } from '@lezer/highlight';
+import { styleTags, tags } from '@lezer/highlight';
 import { markdownTags } from './markdown/tags';
-import {
-  HighlightStyle,
-  syntaxHighlighting,
-  type TagStyle,
-} from '@codemirror/language';
+import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
+import type { Extension } from '@codemirror/state';
+import { headingSizeExtension } from './headingSizeExtension';
 import type { MarkdownConfig } from '@lezer/markdown';
 
 const fallbackMonospaceCodeFont =
@@ -26,56 +24,63 @@ export const additionalMarkdownSyntaxTags: MarkdownConfig = {
   ],
 };
 
-const headingTagStyles = (fontSizes: (string | null)[]): TagStyle[] =>
-  fontSizes.map((fontSize, i) => ({
-    tag: tags[`heading${(i + 1).toString()}` as keyof typeof tags] as Tag,
-    fontSize,
-    fontWeight: 'bold',
-  }));
-
-export const baseSyntaxHighlights = syntaxHighlighting(
-  HighlightStyle.define([
-    ...headingTagStyles(['1.6em', '1.4em', '1.2em', null, null, null]),
-    {
-      tag: markdownTags.headerMark,
-      color: 'var(--pm-header-mark-color)',
-    },
-    {
-      tag: tags.strong,
-      fontWeight: 'bold',
-    },
-    {
-      tag: tags.emphasis,
-      fontStyle: 'italic',
-    },
-    {
-      tag: tags.strikethrough,
-      textDecoration: 'line-through',
-    },
-    {
-      tag: tags.meta,
-      color: 'var(--pm-muted-color)',
-    },
-    {
-      tag: tags.comment,
-      color: 'var(--pm-muted-color)',
-    },
-    {
-      tag: markdownTags.listMark,
-      color: 'var(--pm-muted-color)',
-    },
-    {
-      tag: markdownTags.escapeMark,
-      color: 'var(--pm-muted-color)',
-    },
-    {
-      tag: markdownTags.linkURL,
-      color: 'var(--pm-link-color)',
-      textDecoration: 'underline',
-      cursor: 'pointer',
-    },
-  ]),
-);
+export const baseSyntaxHighlights: Extension = [
+  headingSizeExtension,
+  syntaxHighlighting(
+    HighlightStyle.define([
+      {
+        // Sizes come from `headingSizeExtension`; a font size here would compound.
+        tag: [
+          tags.heading1,
+          tags.heading2,
+          tags.heading3,
+          tags.heading4,
+          tags.heading5,
+          tags.heading6,
+        ],
+        fontWeight: 'bold',
+      },
+      {
+        tag: markdownTags.headerMark,
+        color: 'var(--pm-header-mark-color)',
+      },
+      {
+        tag: tags.strong,
+        fontWeight: 'bold',
+      },
+      {
+        tag: tags.emphasis,
+        fontStyle: 'italic',
+      },
+      {
+        tag: tags.strikethrough,
+        textDecoration: 'line-through',
+      },
+      {
+        tag: tags.meta,
+        color: 'var(--pm-muted-color)',
+      },
+      {
+        tag: tags.comment,
+        color: 'var(--pm-muted-color)',
+      },
+      {
+        tag: markdownTags.listMark,
+        color: 'var(--pm-muted-color)',
+      },
+      {
+        tag: markdownTags.escapeMark,
+        color: 'var(--pm-muted-color)',
+      },
+      {
+        tag: markdownTags.linkURL,
+        color: 'var(--pm-link-color)',
+        textDecoration: 'underline',
+        cursor: 'pointer',
+      },
+    ]),
+  ),
+];
 
 export const baseTheme = EditorView.theme({
   '.cm-content': {
@@ -136,7 +141,8 @@ export const baseTheme = EditorView.theme({
     fontKerning: 'none',
     padding: '0.2rem',
     borderRadius: '0.4rem',
-    fontSize: '0.8rem',
+    // 0.8rem in body text (0.9rem), and proportionally larger in headings.
+    fontSize: 'calc(0.8em / 0.9)',
     backgroundColor: 'var(--pm-code-background-color)',
   },
 });

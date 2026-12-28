@@ -23,6 +23,20 @@ Used by `prosemarkBaseThemeSetup()` / `prosemarkLightThemeSetup()` and related t
 | `--pm-blockquote-vertical-line-background-color` | Block quote bar                                          |
 | `--pm-cursor-color`                              | Caret                                                    |
 
+### Heading sizes
+
+Each heading is wrapped in a `cm-heading-1` … `cm-heading-6` element. Its font size applies to everything inside the heading, including rendered math and emoji. To change it, add a theme anywhere in your extensions:
+
+```javascript
+import { EditorView } from '@codemirror/view';
+
+const headingSizes = EditorView.theme({
+  '.cm-heading-1': { fontSize: '2em' },
+});
+```
+
+Do not set `fontSize` on heading tags in a `HighlightStyle`: it multiplies with the size above and does not reach widgets. Custom inline replace widgets scale too, unless they set `inclusive: true` and touch the start or end of the heading.
+
 ### Syntax highlighting (code fences)
 
 These follow CodeMirror tag names mapped in the ProseMark theme:
