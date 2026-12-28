@@ -19,7 +19,7 @@
     "@types/node": "^24.3.0",
     "eslint": "^9.39.2",
     "jsonc-parser": "^3.3.1",
-    "pkg-pr-new": "^0.0.65",
+    "pkg-pr-new": "^0.0.96",
     "prettier": "^3.4.2",
     "prettier-plugin-astro": "^0.14.1",
     "tsdown": "^0.15.6",
