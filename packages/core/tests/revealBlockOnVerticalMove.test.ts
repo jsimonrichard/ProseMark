@@ -95,6 +95,76 @@ describe('reveal folded blocks on vertical moves', () => {
   });
 });
 
+describe('inline widgets do not capture vertical moves', () => {
+  const createInlineState = (inlineDoc: string, head: number) =>
+    EditorState.create({
+      doc: inlineDoc,
+      selection: EditorSelection.single(head),
+      extensions: [
+        markdown({
+          extensions: [GFM, prosemarkMarkdownSyntaxExtensions],
+        }),
+        defaultFoldableSyntaxExtensions,
+        revealBlockOnArrowExtension,
+      ],
+    });
+
+  test.each([
+    ['bullet', '- bravo'],
+    ['nested bullet', '- alpha\n  - bravo'],
+    ['task', '- [ ] bravo'],
+    ['emoji', ':smile: bravo'],
+    ['inline image', '![a](b.png) bravo'],
+  ])('%s', (_name, middle) => {
+    const inlineDoc = `above\n\n${middle}\n\nbelow`;
+    const middleFrom = inlineDoc.indexOf(middle);
+    const middleTo = middleFrom + middle.length;
+
+    // From the neighboring blank lines, and from the text beyond them.
+    for (const head of [2, middleFrom - 1]) {
+      const state = createInlineState(inlineDoc, head);
+      expect(state.field(foldExtension).size).toBeGreaterThan(0);
+      expect(computeVerticalRevealTarget(state, 'down')).toBeNull();
+    }
+    for (const head of [middleTo + 1, inlineDoc.length]) {
+      const state = createInlineState(inlineDoc, head);
+      expect(computeVerticalRevealTarget(state, 'up')).toBeNull();
+    }
+  });
+
+  test('single-line moves between bullets are not rewritten (vim j/k)', () => {
+    const listDoc = '- alpha\n- bravo';
+    const inAlpha = listDoc.indexOf('pha');
+    const inBravo = listDoc.indexOf('avo');
+
+    for (const [from, to] of [
+      [inAlpha, inBravo],
+      [inBravo, inAlpha],
+    ] as const) {
+      const next = createInlineState(listDoc, from).update({
+        selection: EditorSelection.single(to),
+      });
+      expect(next.state.selection.main.head).toBe(to);
+    }
+  });
+
+  test('a block image is still revealed', () => {
+    const image = '![a](b.png)';
+    const imageDoc = `above\n\n${image}\n\nbelow`;
+    const from = imageDoc.indexOf(image);
+
+    expect(
+      computeVerticalRevealTarget(createInlineState(imageDoc, 0), 'down'),
+    ).toBe(from);
+    expect(
+      computeVerticalRevealTarget(
+        createInlineState(imageDoc, imageDoc.length - 5),
+        'up',
+      ),
+    ).toBe(from + image.length);
+  });
+});
+
 /** Stand-in for multi-line HTML/math block widgets (skip-adjacent, enter at boundary). */
 class MultiLineBlockWidget extends WidgetType {
   toDOM() {
