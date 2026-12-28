@@ -1,7 +1,6 @@
 import {
   type EditorState,
   Facet,
-  Prec,
   type Range,
   StateField,
 } from '@codemirror/state';
@@ -84,7 +83,9 @@ export const wrapExtension = StateField.define<DecorationSet>({
     });
   },
 
-  provide: (f) => EditorView.decorations.from(f),
+  // Below all regular decorations in precedence, so wrappers go around widgets
+  // and stay in one piece.
+  provide: (f) => EditorView.outerDecorations.from(f),
 });
 
 /**
@@ -101,7 +102,5 @@ export const wrappedNodeFacet = Facet.define<
   combine(value: readonly WrappedNodeSpec[]) {
     return [...value];
   },
-  // Low precedence, because CodeMirror only wraps a replace widget in marks of
-  // lower precedence. This also puts wrappers outside of all other marks.
-  enables: Prec.low(wrapExtension),
+  enables: wrapExtension,
 });

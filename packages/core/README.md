@@ -54,7 +54,7 @@ Style the editor with **`--pm-*` CSS variables** on the editor root. See [Stylin
 - **`prosemarkBaseThemeSetup()`** — Base syntax highlighting and theme tokens for ProseMark markdown.
 - **`prosemarkLightThemeSetup()`** — Optional light color scheme (see `basicSetup.ts`).
 
-Link opens go through **`clickLinkHandler`** (last registered handler wins; `defaultClickLinkHandler` opens in a new tab). Pointer selection over `font-size: 0` hide marks uses **`visiblePosAtCoords`** (wired into `hideExtension`; see [Fold, Hide, & Theming](https://prosemark.com/reference/fold-hide-theme-extensions/#pointer-coordinates-visibleposatcoords)).
+Link opens go through **`clickLinkHandler`** (last registered handler wins; `defaultClickLinkHandler` opens in a new tab). Pointer selection over `font-size: 0` hide marks uses **`visiblePosAtCoords`** (wired into `hideExtension`; see [Fold, Hide, Wrap, & Theming](https://prosemark.com/reference/fold-hide-theme-extensions/#pointer-coordinates-visibleposatcoords)).
 
 ### Markdown parsing
 
@@ -72,7 +72,7 @@ Individual extensions are exported from `./markdown` if you assemble your own li
 
 ### Extension categories
 
-Most ProseMark behavior falls into four kinds (see [Fold, Hide, & Theming](https://prosemark.com/reference/fold-hide-theme-extensions/)):
+Most ProseMark behavior falls into four kinds (see [Fold, Hide, Wrap, & Theming](https://prosemark.com/reference/fold-hide-theme-extensions/)):
 
 | Kind      | Role                                                    | Key APIs                                                     |
 | --------- | ------------------------------------------------------- | ------------------------------------------------------------ |

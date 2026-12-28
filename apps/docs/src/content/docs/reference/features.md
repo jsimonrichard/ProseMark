@@ -9,7 +9,7 @@ These features are illustrated in our [Demo](/demo).
 
 - Inline styles including italics, bold text, code spans, and strike-throughs. Highlights using the `==highlight==` syntax are planned.
 
-- Links (`[label](url)` and GFM autolinks). Hosts can override open behavior with the last-wins [`clickLinkHandler`](/api/prosemark/core/variables/clicklinkhandler/) facet. Pointer placement over hidden marks uses [`visiblePosAtCoords`](/api/prosemark/core/functions/visibleposatcoords/) (see [Fold, Hide, & Theming](/reference/fold-hide-theme-extensions/#pointer-coordinates-visibleposatcoords)).
+- Links (`[label](url)` and GFM autolinks). Hosts can override open behavior with the last-wins [`clickLinkHandler`](/api/prosemark/core/variables/clicklinkhandler/) facet. Pointer placement over hidden marks uses [`visiblePosAtCoords`](/api/prosemark/core/functions/visibleposatcoords/) (see [Fold, Hide, Wrap, & Theming](/reference/fold-hide-theme-extensions/#pointer-coordinates-visibleposatcoords)).
 
 - Both ATX Headings (`# My Heading`) and Setext Headings (headings over a line with `=====` or `-----`) are supported.
 
