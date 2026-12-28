@@ -1,7 +1,7 @@
 /**
  * Folders the webview may read for a document's local images:
  * the built-in Markdown preview's defaults (all workspace folders, or the
- * document's own folder when it is outside them) plus the enclosing Git
+ * document's own folder when it is outside them) plus the enclosing
  * repository, so `../` paths work when only part of a repository is open.
  */
 export async function documentResourceRoots<
@@ -18,7 +18,7 @@ export async function documentResourceRoots<
   const roots = [...(workspaceFolders ?? [documentFolder])];
 
   // Stops before the filesystem root (its own parent), so that a stray
-  // `/.git` can never expose the whole filesystem.
+  // repository there can never expose the whole filesystem.
   let folder = documentFolder;
   let parent = parentOf(folder);
   while (parent.path !== folder.path) {

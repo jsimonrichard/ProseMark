@@ -81,11 +81,11 @@ async function getDocumentRoots(documentUri: vscode.Uri) {
   try {
     return await documentResourceRoots({
       ...options,
-      isRepositoryRoot: hasGitEntry,
+      isRepositoryRoot: hasRepositoryEntry,
     });
   } catch (error: unknown) {
     void vscode.window.showWarningMessage(
-      `ProseMark could not look for the Git repository containing this file, so images elsewhere in the repository may not load: ${String(error)}`,
+      `ProseMark could not look for the repository containing this file, so images elsewhere in the repository may not load: ${String(error)}`,
     );
     return documentResourceRoots({
       ...options,
@@ -94,15 +94,25 @@ async function getDocumentRoots(documentUri: vscode.Uri) {
   }
 }
 
-/** `.git` is a folder in a normal clone, and a file in worktrees and submodules. */
-async function hasGitEntry(folder: vscode.Uri): Promise<boolean> {
+/** Whether the folder is the root of a Git or Jujutsu repository. */
+async function hasRepositoryEntry(folder: vscode.Uri): Promise<boolean> {
+  // `.git` is a folder in a normal clone, and a file in worktrees and submodules.
+  return (
+    (await exists(vscode.Uri.joinPath(folder, '.git'))) ||
+    (await exists(vscode.Uri.joinPath(folder, '.jj')))
+  );
+}
+
+async function exists(uri: vscode.Uri): Promise<boolean> {
   try {
-    await vscode.workspace.fs.stat(vscode.Uri.joinPath(folder, '.git'));
+    await vscode.workspace.fs.stat(uri);
     return true;
   } catch (error: unknown) {
+    // Parent folders of a workspace may be unreadable. Images there could not
+    // load either, so that is the same as finding nothing.
     if (
       error instanceof vscode.FileSystemError &&
-      error.code === 'FileNotFound'
+      (error.code === 'FileNotFound' || error.code === 'NoPermissions')
     ) {
       return false;
     }
