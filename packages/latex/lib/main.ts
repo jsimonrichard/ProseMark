@@ -754,7 +754,6 @@ export function latexMarkdownEditorExtensions(
             enableA11y,
           ),
           block: display,
-          inclusive: true,
           // Skipped by revealBlockOnArrowExtension so ↑ through blank lines after math is normal.
           proseMarkSkipAdjacentArrowReveal: true,
         }).range(node.from, node.to);

@@ -1,12 +1,13 @@
 ---
-title: Fold, Hide, & Theming Extensions
+title: Fold, Hide, Wrap, & Theming Extensions
 description: A reference for the types of ProseMark extensions.
 ---
 
-Most of ProseMark's CodeMirror extensions fall into one of three categories:
+Most of ProseMark's CodeMirror extensions fall into one of four categories:
 
 - Fold Extensions
 - Hide Extensions
+- Wrap Extensions
 - Theme & Syntax Highlighting Extensions
 
 ## Fold Extensions
@@ -79,6 +80,23 @@ There is **no** CodeMirror facet to replace `posAtCoords` itself. ProseMark ther
 2. Installs an internal [`mouseSelectionStyle`](https://codemirror.net/docs/ref/#view.EditorView%5EmouseSelectionStyle) on `hideExtension` so normal clicks and drag-selections use that mapper.
 
 When a line has no collapsed clusters, `visiblePosAtCoords` delegates to CodeMirror unchanged. The pure hit-test helper [`posFromVisibleCharRects`](/api/prosemark/core/functions/posfromvisiblecharrects/) is also exported for tests and advanced hosts.
+
+## Wrap Extensions
+
+These extensions wrap a whole syntax node in an element with a class, whether or not the cursor is inside it. Unlike syntax highlighting, which styles individual pieces of text, everything inside the wrapper inherits its style, including widgets from fold extensions and nested languages. ProseMark uses this to size headings.
+
+To create your own, extend `wrappedNodeFacet`, and style the class with a [theme extension](#theme-extensions-1):
+
+```javascript
+import { wrappedNodeFacet } from '@prosemark/core';
+
+export const myWrapExtension = wrappedNodeFacet.of({
+  nodeName: ['ATXHeading1', 'SetextHeading1'],
+  class: 'my-title',
+});
+```
+
+Use `subNodeNameToSkip` to leave some descendants out of the wrapper. Inline replace widgets that set `inclusive: true` are not wrapped if they touch the start or end of the node.
 
 ## Theme Extensions
 
