@@ -1,5 +1,16 @@
 # @prosemark/render-html
 
+## 0.0.13
+
+### Patch Changes
+
+- Updated dependencies [b3429bd]
+- Updated dependencies [a7b105b]
+- Updated dependencies [41850ec]
+- Updated dependencies [401ea91]
+- Updated dependencies [d22cee8]
+  - @prosemark/core@0.0.12
+
 ## 0.0.12
 
 ### Patch Changes

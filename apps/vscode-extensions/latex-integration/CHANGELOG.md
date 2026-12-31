@@ -1,5 +1,12 @@
 # vscode-prosemark-latex-integration
 
+## 0.0.7
+
+### Patch Changes
+
+- Updated dependencies [a7b105b]
+  - @prosemark/latex@0.0.7
+
 ## 0.0.6
 
 ### Patch Changes
