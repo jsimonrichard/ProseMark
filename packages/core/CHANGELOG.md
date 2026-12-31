@@ -1,5 +1,20 @@
 # @prosemark/core
 
+## 0.0.12
+
+### Patch Changes
+
+- b3429bd: Fix code fence and block quote styling staying missing after opening a longer document until the next scroll or edit. Both now update when CodeMirror finishes parsing in the background, and block quote styling no longer waits for an unrelated editor update to appear.
+- a7b105b: Make math follow the font size of the content around it, in headings as well as body text. This covers both rendered inline math and raw math source, and other inline widgets such as emoji now scale with headings too.
+
+  Heading sizes now come from `.cm-heading-1` … `.cm-heading-6` instead of `HighlightStyle` font sizes; if you override heading sizes with a `HighlightStyle`, move them to an `EditorView.theme` on those classes, or the two sizes will multiply.
+
+  Add `wrappedNodeFacet` to `@prosemark/core`, for wrapping whole syntax nodes in an element with a class.
+
+- 41850ec: Set the bold weight of headings on a new `.cm-heading` class shared by all levels, so that everything in a heading is bold, including raw math source. A `fontWeight` set on heading tags in a `HighlightStyle` still takes precedence for heading text.
+- 401ea91: Add `listItemVerticalMotionExtension` (included in `prosemarkBasicSetup`): moving the cursor up or down onto a list item stops at the start of its text instead of before the marker. Left, Home, clicks, and Shift selections can still reach the marker.
+- d22cee8: Keep the horizontal cursor position when moving up or down onto a line that starts with a bullet, task checkbox, emoji, or inline image. Only folded block widgets (horizontal rules, block images, math and HTML blocks) are now entered by vertical movement.
+
 ## 0.0.11
 
 ### Patch Changes

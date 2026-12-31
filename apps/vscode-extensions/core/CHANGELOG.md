@@ -1,5 +1,19 @@
 # vscode-prosemark
 
+## 0.0.14
+
+### Patch Changes
+
+- c5670f8: Load local images in the VS Code editor. Relative paths, including `../`, now resolve against the Markdown document for images in the workspace or the document's Git or Jujutsu repository. This also applies to `<img>` tags in rendered HTML.
+- Updated dependencies [b3429bd]
+- Updated dependencies [a7b105b]
+- Updated dependencies [41850ec]
+- Updated dependencies [401ea91]
+- Updated dependencies [d22cee8]
+  - @prosemark/core@0.0.12
+  - @prosemark/latex@0.0.7
+  - @prosemark/render-html@0.0.13
+
 ## 0.0.13
 
 ### Patch Changes
